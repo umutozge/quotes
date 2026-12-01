@@ -16,12 +16,11 @@ if isinstance(rows, dict):
 
 df = (
     pl.DataFrame(rows)
-    .select(pl.col("date").cast(pl.Date), (pl.col("rate") / OZ).alias("close"))
+    .select(pl.col("date"), (pl.col("rate") / OZ).round(4).alias("close"))
     .sort("date")
 )
 if df.is_empty():
     sys.exit("no data returned")
 
-out = df.with_columns(pl.col("date").dt.to_string("%Y-%m-%d"), pl.col("close").round(4))
 with open("gram_altin_try.json", "w") as f:
-    json.dump(out.to_dicts(), f)
+    json.dump(df.to_dicts(), f)
